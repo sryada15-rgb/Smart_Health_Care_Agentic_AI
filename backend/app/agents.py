@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .llm import generate_case_note, llm_status
 from .models import AgentResult, PatientRequest, RoutingTarget, SeverityLevel
 
 
@@ -68,11 +69,22 @@ def diagnosis_support_agent(request: PatientRequest) -> AgentResult:
     if not suggestions:
         suggestions.append("Symptoms require clinician review for differential diagnosis.")
 
+    llm_note = generate_case_note(request, " ".join(suggestions))
+    summary = " ".join(suggestions)
+    metadata: dict[str, Any] = {"medical_history": request.medical_history}
+
+    if llm_note:
+        summary = f"{summary} LLM note: {llm_note['summary']}"
+        metadata["llm_guidance"] = llm_note["guidance"]
+        metadata["llm_enabled"] = True
+        metadata["llm_provider"] = llm_status()["provider"]
+        metadata["llm_model"] = llm_status()["model"]
+
     return AgentResult(
         agent="diagnosis_support_agent",
-        summary=" ".join(suggestions),
+        summary=summary,
         severity=severity,
-        metadata={"medical_history": request.medical_history},
+        metadata=metadata,
     )
 
 

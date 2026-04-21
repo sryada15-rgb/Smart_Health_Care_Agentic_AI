@@ -6,6 +6,7 @@ Starter implementation for a healthcare assistant that:
 - routes cases through specialized AI agents
 - provides preliminary guidance
 - escalates critical cases to doctors
+- can optionally enrich case analysis with a free LLM
 
 ## Architecture
 
@@ -63,6 +64,25 @@ DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/healthcare_ai
 
 If Redis or PostgreSQL are not configured, the app falls back to in-memory storage so the demo still runs.
 
+Optional free LLM integration with local Ollama:
+
+```bash
+LLM_PROVIDER=ollama
+LLM_MODEL=llama3.2
+LLM_API_URL=http://localhost:11434/api/chat
+```
+
+Hosted free option with OpenRouter:
+
+```bash
+LLM_PROVIDER=openrouter
+LLM_API_KEY=your_openrouter_key
+LLM_MODEL=openrouter/free
+LLM_API_URL=https://openrouter.ai/api/v1/chat/completions
+```
+
+When enabled, the backend still keeps triage, risk, and escalation routing rule-based. The LLM only adds an extra clinical note and plain-language guidance.
+
 ## Frontend Run
 
 ```bash
@@ -102,6 +122,14 @@ For a patient reporting dizziness with `BP 150/95` and heart rate `110`, the sys
 - score the case as higher risk
 - provide preliminary guidance
 - escalate to a doctor if the severity threshold is met
+
+## LLM Status Endpoint
+
+```text
+GET /api/v1/llm/status
+```
+
+Returns whether the optional LLM connector is enabled, plus the configured provider and model.
 
 ## Important Note
 

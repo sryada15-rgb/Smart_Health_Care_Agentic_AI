@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .graph import process_patient_request, short_term_memory
+from .llm import llm_status
 from .models import CarePlanResponse, PatientRequest
 
 
@@ -25,6 +26,11 @@ app.add_middleware(
 @app.get("/health")
 def health_check() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/api/v1/llm/status")
+def get_llm_status() -> dict[str, str | bool | None]:
+    return llm_status()
 
 
 @app.post("/api/v1/cases/analyze", response_model=CarePlanResponse)
