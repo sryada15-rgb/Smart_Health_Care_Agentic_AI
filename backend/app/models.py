@@ -51,3 +51,5 @@ class CarePlanResponse(BaseModel):
     escalate_to_doctor: bool
     alerts: list[str]
     agent_results: list[AgentResult]
+    llm_provider: str | None = None
+    llm_model: str | None = None

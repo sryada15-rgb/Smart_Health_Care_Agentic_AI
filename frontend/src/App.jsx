@@ -181,6 +181,9 @@ export default function App() {
               <div className="badge-row">
                 <span className={`badge priority-${result.priority}`}>{result.priority}</span>
                 <span className="badge route-badge">{result.route_to}</span>
+                {result.llm_model ? (
+                  <span className="badge route-badge">{result.llm_model}</span>
+                ) : null}
               </div>
 
               <div className="result-group">

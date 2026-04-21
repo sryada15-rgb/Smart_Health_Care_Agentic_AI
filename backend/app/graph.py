@@ -57,6 +57,7 @@ from .agents import (
     risk_assessment_agent,
     triage_agent,
 )
+from .llm import llm_status
 from .memory import PostgresLongTermStorage, RedisShortTermMemory
 from .models import AgentResult, CarePlanResponse, PatientRequest, RoutingTarget
 
@@ -111,14 +112,23 @@ def _finalize(state: HealthcareState) -> HealthcareState:
     if route_to == RoutingTarget.emergency:
         alerts.append("Emergency services pathway recommended.")
 
+    guidance = build_guidance(request, priority)
+    llm_guidance = diagnosis.metadata.get("llm_guidance")
+    if isinstance(llm_guidance, str) and llm_guidance.strip():
+        guidance.append(llm_guidance.strip())
+
+    status = llm_status()
+
     response = CarePlanResponse(
         patient_id=request.patient_id,
         priority=priority,
         route_to=route_to,
-        preliminary_guidance=build_guidance(request, priority),
+        preliminary_guidance=guidance,
         escalate_to_doctor=bool(escalation.metadata["escalate"]),
         alerts=alerts,
         agent_results=[triage, diagnosis, risk, escalation],
+        llm_provider=status["provider"],
+        llm_model=status["model"],
     )
 
     short_term_memory.save(request.patient_id, response.model_dump(mode="json"))
